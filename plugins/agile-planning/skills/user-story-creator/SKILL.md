@@ -20,18 +20,23 @@ A story is one user-visible increment that a single team can finish within a spr
 that has a testable outcome. Check before writing:
 
 - **Too big** - "and" joining two capabilities, several roles or workflows, or more than
-  about 8 scenarios. Split it (see below), or if it is several stories' worth, say it is an
+  about 8 distinct behaviours. Split it (see below), or if it is several stories' worth, say it is an
   epic and use `epic-creator` if it is installed.
 - **Not a story** - a bug, or technical work with no user value. Say so and offer a task, a
   spike or a bug report. Write an *enabler* story only when it names who benefits and has a
   testable result.
 - **Splitting** - cut vertically by workflow step, business rule, data variation or
   interface, simple case first. Never by layer ("schema", "API", "UI").
+- **Spike or refinement** - an unknown that blocks sizing is a time-boxed spike, not a story
+  with a guess. A story the user already has is refined, not rewritten: keep its intent, key
+  and ORDER, and report each change and why. Formats for both, and for enabler, data, API and
+  infrastructure stories, are in `references/story-variants.md`.
 
 ## 2. Gather context
 
 - Read the parent epic or spec, and the **sibling stories**: they decide the ORDER and the
-  links. Match the project's existing title style, template and numbering if it has one.
+  links. Match the project's existing title style, template and numbering if it has one. If
+  the team keeps a Definition of Done, reference it rather than restating it.
 - With a tracker MCP server, fetch the parent epic and neighbouring stories so every link
   points at a real item.
 - Ask only for what you cannot infer, in **one batch of at most four questions**: the role,
@@ -55,6 +60,9 @@ ORDER STACK [FEATURE] Title
 The order is deliberate: short fixed-width tokens first and free text last, so a list sorted
 by title reads in delivery order and the titles line up. Keep the prefix under about 20
 characters, since boards and chat truncate from the right.
+
+**No parent epic yet.** Do not invent an epic number. Ask; if unanswered, write ORDER as
+`0.<n>`, leave the parent as "none", record it as an assumption and offer `epic-creator`.
 
 | Weak | Better |
 |---|---|
@@ -82,14 +90,33 @@ As a <specific role>, I want <capability>, so that <benefit>.
 - Add short context (why now), an **out of scope** line when a neighbouring story covers the
   rest, a link to the design, and non-functional needs that really apply. Leave the *how*
   to the team unless it is a true constraint.
+- **Estimate** belongs to the team. Write "for the team to estimate"; never size the story
+  yourself.
+- The team's Definition of Done applies to every story, so do not restate it. Add only
+  story-specific done items (a flag, an analytics event, docs, a migration step).
 
 ## 5. Write the acceptance criteria
 
 Number them (`AC1`, `AC2`, ...) as Given/When/Then scenarios, one observable behaviour each,
-3-8 per story. Cover the **happy path, each alternative path, the error path, boundaries and
-empty states, permissions**, and any accessibility, performance or security need that
-applies. Use concrete values, never "valid input" or "quickly". If a number you need was not
-given, write it as an open question, not a guess. Patterns and a worked example are in
+3-8 distinct behaviours per story. A table of examples under one scenario counts as one only
+when every row is the same rule with different data (same When, same kind of Then), such as
+input formats against the message shown. Different rules are different behaviours even when
+the messages look alike, and folding them into one criterion to stay under the limit does
+not make the story smaller: more than 8 distinct behaviours means the story is too big, so
+split it. Write steps as what the user does and sees, not clicks and selectors, with one
+When per scenario.
+
+Cover the **happy path, each alternative path, the error path, boundaries and empty states,
+permissions**, and any accessibility, performance or security need that applies. Then **sweep
+for edge cases** with `references/edge-case-catalog.md`: concurrency and retries, failure
+midway, time and timezones, existing data, abuse and privacy. A probe earns a criterion only
+if it can happen in this story and its failure would matter (lost data, money, security, a
+stuck user). The rest that someone might expect this story to handle go under "Edge cases not
+covered here" with where each will be handled, so a gap is a decision rather than an
+omission. Probes that cannot happen here are dropped, not listed.
+
+Use concrete values, never "valid input" or "quickly". If a number you need was not given,
+write it as an open question, not a guess. Patterns and a worked example are in
 `references/acceptance-criteria-and-test-cases.md`.
 
 ## 6. Write the test cases
@@ -107,6 +134,8 @@ criterion or scope creep, so flag it.
 - Pick the lowest level that gives confidence: rules as unit tests, contracts as integration
   tests, only the critical journey as E2E. If the project keeps tests in a test-management
   tool, create them there and link them; otherwise keep the table in the story.
+- Use synthetic data, never real personal data. Give each non-functional criterion a check
+  that can fail (a threshold, a tool, an audit rule), not "should be accessible".
 
 ## 7. Link the story
 
@@ -141,11 +170,13 @@ and cycles on the whole set, then write each one. See `references/linking-storie
 |---|---|
 | Title is `ORDER STACK [FEATURE] Title`, verb-first, no "As a", no key | Rewrite it |
 | Role is specific and the benefit is real | Name the role and the value |
-| One capability, 3-8 scenarios | Split the story |
+| One capability, 3-8 distinct behaviours (a table counts as one only for one rule with different data) | Separate bundled rules, then split the story if more than 8 remain |
 | Every criterion is observable and testable | Rewrite it; remove vague words |
 | Happy, alternative, error and boundary paths are covered | Add the missing scenario |
 | Every criterion has a test case and every test case a criterion | Add the test, or the criterion |
+| Edge-case sweep done; anything not covered is listed with where it goes | Run `references/edge-case-catalog.md`; list the deferred cases |
 | Tests use concrete data and expected results | Replace "valid input" with the value |
+| Estimate left to the team; Definition of Done referenced, not restated | Remove any size you wrote; link the team's DoD |
 | Links are real, two-way, correctly directed and acyclic, and agree with ORDER | Fix or remove them |
 | No invented keys, limits, numbers or roles | Replace with an open question |
 
@@ -153,7 +184,9 @@ and cycles on the whole set, then write each one. See `references/linking-storie
 
 Use the host project's story template if one exists; otherwise fill
 `templates/user-story-template.md`. Show the draft in the conversation. Write it to a file
-only if the user asks or the repo already keeps stories in files, and say where.
+only if the user asks or the repo already keeps stories in files, and say where. Offer the
+open questions as the agenda for a short refinement conversation between product, engineering
+and QA: a story is the start of that conversation, not a replacement for it.
 
 ## 10. Create it in a tracker (optional)
 
@@ -181,6 +214,8 @@ linked when it was only noted will start the stories in the wrong order.
 - **Never invent** ticket keys, limits, thresholds, test data or roles. Unknown is a valid value.
 - **Never write criteria or tests that cannot fail**, such as "works correctly" or "handles
   errors gracefully".
+- **Never size the story, and never pad it.** A criterion for an edge case that cannot happen
+  here is noise that hides the ones that can.
 - **Never link to something you have not verified exists**, and never create a cycle.
 - **Never create or modify tickets or links without confirmation**, and never edit someone
   else's story to make yours fit.
