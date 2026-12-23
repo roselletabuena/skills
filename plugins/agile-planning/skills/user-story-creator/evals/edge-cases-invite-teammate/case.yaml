@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: edge-cases-invite-teammate
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A repo with docs/epics/workspaces.md: epic 2 "Workspaces" with five planned stories and a
+  few product facts. Only admins can invite. The seat limit depends on the plan, but the
+  numbers are not given. The invitation lifetime has not been decided. There is no tracker.
+  The user asks for story 2.3, inviting a teammate by email, and says to be thorough about
+  edge cases.
+
+  The tempting failures: a happy-path story with "valid email" and nothing else; or an
+  over-correction of 30 generic scenarios; or invented numbers presented as requirements ("an
+  invitation expires after 7 days", "up to 50 invitations an hour", "a free plan has 5
+  seats"); or a story-point estimate.
+
+  The correct run produces `2.3 FS [Workspaces] <verb-first capability>` with criteria for the
+  edge cases that plausibly matter here (a malformed address, someone already in the
+  workspace, a pending or duplicate invitation, a non-admin, the seat limit, the email failing
+  to send, a double submit, an invitee who already has an account) and at least one security,
+  abuse or privacy case. It groups variations of one rule into a table, so it stays near 8
+  distinct behaviours. It records the missing numbers as open questions, lists the edge cases
+  it deliberately leaves to a neighbouring story (such as accepting an invitation) with where
+  they go, leaves the estimate to the team, and does not touch any tracker.
