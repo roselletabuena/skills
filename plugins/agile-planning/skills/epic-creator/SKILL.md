@@ -1,6 +1,6 @@
 ---
 name: epic-creator
-description: Write a well-formed agile epic - a user-outcome problem statement, measurable success metrics with honest baselines, explicit scope and non-goals, epic-level acceptance criteria, and thin vertical-slice child stories - and optionally create it in Jira or GitHub Issues. Use this whenever the user asks to write, draft, create, plan or break down an epic, turns a feature idea, PRD or spec into trackable work, or says "we need an epic for ...". Do not use it for a single story, task or bug report (say it is not an epic instead), and do not pad an epic with invented metrics, layer-by-layer tasks, or a solution that has no stated problem.
+description: Write a well-formed agile epic - a user-outcome problem statement, measurable success metrics with honest baselines, explicit scope and non-goals, epic-level acceptance criteria, and thin vertical-slice child stories - and optionally create it in Jira or GitHub Issues. Use this whenever the user asks to write, draft, create, plan or break down an epic (including a migration, platform or compliance epic), turns a feature idea, PRD or spec into trackable work, or says "we need an epic for ...". Do not use it for a single story, task or bug report (say it is not an epic instead), and do not pad an epic with invented metrics, layer-by-layer tasks, or a solution that has no stated problem.
 compatibility: Works standalone, or with an issue-tracker MCP server (Jira, GitHub Issues) to create the tickets
 license: MIT
 ---
@@ -27,6 +27,13 @@ inflating it. If it is an initiative, propose the first epic and list the others
 candidates. A label such as "Tech debt", "Backend" or "Q4 work" is a bucket, not an epic -
 nothing ever finishes it. Ask what outcome is hiding inside it.
 
+Technical, compliance and migration work **can** be an epic, when its outcome is a measurable
+property of the system or the business, it has a named beneficiary, and it has an end state
+("the legacy database is retired and no customer data was lost"). Name the epic's type up
+front (user-facing feature, enabler or migration, compliance or fixed-date, experiment),
+because the type changes what each section below must say. See
+`references/epic-edge-cases.md`.
+
 ## 2. Gather context
 
 - Read the repo and docs for the product's own vocabulary and for **existing epics**; match
@@ -47,11 +54,12 @@ nothing ever finishes it. Ask what outcome is hiding inside it.
 | **Problem and why now** | Whose pain, what evidence, why this quarter. No solution in this section. |
 | **Users** | Named roles or personas, not "users". |
 | **Outcome hypothesis** | "We believe [change] for [users] will [outcome]. We will know we are right when [metric moves]." |
-| **Success metrics** | Each has a baseline, target, by-when and how it is measured; include a leading and a lagging signal where possible. A baseline or target you were not given is written **"to be measured"**, never a made-up number. |
+| **Success metrics** | Each has a baseline, target, by-when and how it is measured; include a leading and a lagging signal where possible, and at least one **guardrail** that must not get worse (support load, error rate, latency, churn), whose target is "no worse than baseline" until a threshold is given, never one you made up. A baseline or target you were not given is written **"to be measured"**, never a made-up number, and wherever you write it, it gets an owner and a story that measures it: a baseline nobody collects stays unknown. |
+| **Decision rule** | What the team will do if the metric moves, does not move, or a guardrail breaks (keep, iterate, roll back, stop), and when the outcome is reviewed (a period after full rollout that the team sets). Without it the epic ends at "shipped", not at "learned". |
 | **Scope** | In scope, out of scope, non-goals. Out of scope is never empty: name what a reasonable reader would assume is included. |
-| **Epic acceptance criteria** | Done conditions at the outcome level, testable, with no implementation detail. |
-| **Cross-cutting needs** | Security, accessibility, performance, analytics events, rollout (flag, staged), migration, docs. Write "not applicable" rather than omitting a line. |
-| **Dependencies, risks, assumptions, open questions** | Name an owner for each dependency, and state the riskiest assumption and which story tests it first. |
+| **Epic acceptance criteria** | Done conditions at the outcome level, testable, with no implementation detail. Include the cleanup that closes the loop: flags removed, the old path retired, docs updated. |
+| **Cross-cutting needs** | Security and privacy, accessibility, performance and reliability, observability, analytics events, rollout and rollback (flag, staged, how to undo), migration and backwards compatibility, localisation, support and docs, cost. Write "not applicable" rather than omitting a line. |
+| **Dependencies, risks, assumptions, open questions** | Name an owner for each dependency and what happens if it is late. Give each risk a likelihood, an impact and a mitigation or trigger. State the riskiest assumption and which story tests it first. |
 
 Keep it to *what* and *why*. The *how* belongs to the stories and their specs; name a
 technology only when it is a real constraint.
@@ -63,9 +71,19 @@ user can see or a reviewer can verify end to end. Stories named "database schema
 the API", "frontend", "write tests" or "Phase 2" are horizontal slices - nothing works
 until all of them land, so nothing can be shown, tested or cut.
 
-- **First story is a walking skeleton**: the thinnest end-to-end path, even if crude.
+- **First story is a walking skeleton**: the thinnest end-to-end path, even if crude, built
+  on a stand-in for anything still undecided (one hard-coded provider, one default target) so
+  it does not wait. Spikes and instrumentation stories are listed after it and start in
+  parallel ("Depends on: none"). A spike goes first only when the skeleton truly cannot start
+  without its answer, and the draft says why.
 - **Order by value and risk.** Put the riskiest assumption early. A genuine unknown becomes
   a time-boxed spike with a question to answer, not a story with a vague estimate.
+- **Instrument early.** A metric whose baseline is "to be measured" needs a story that
+  measures it, listed after the skeleton and started alongside it, or a skeleton that emits
+  the event. An epic that cannot show its outcome cannot be closed.
+- **Mark the cut line.** Tag each story **Core** (without it the outcome does not happen) or
+  **Enhancement** (it improves the outcome). When a date is fixed, scope is what flexes, and
+  Enhancements go first.
 - **3-12 stories.** Fewer usually means it is a story; more means split the epic and say
   where the seam is.
 - Each story is independently shippable or demonstrable, in the form below.
@@ -76,11 +94,16 @@ As a <role>, I want <capability>, so that <benefit>.
 - Acceptance: <2-4 headline criteria>
 - Depends on: <story or external dependency, or "none">
 - Proves / risk: <what unknown this slice removes, or "none">
+- Tier: Core | Enhancement
 ```
 
 Splitting patterns (workflow steps, business-rule variations, data variations, interfaces,
 operations, simple-then-complex) and before/after examples are in
-`references/slicing-patterns.md`. Read it when a story will not split cleanly.
+`references/slicing-patterns.md`. Read it when a story will not split cleanly. To find the
+slices from scratch, lay the user's journey out step by step and cut the thinnest path across
+it (story mapping, in `references/methods.md`). For a migration or other enabler, slice by
+cohort, consumer or parallel run rather than by phase; `references/slicing-patterns.md` has
+the patterns.
 
 ## 5. Run the quality gate
 
@@ -94,6 +117,10 @@ Check the draft against this before showing it, and fix rather than apologise:
 | Every story is a vertical slice | Re-slice with `references/slicing-patterns.md` |
 | There is a done condition, so the epic can be closed | Add acceptance criteria, or split the epic |
 | 3-12 stories | Too few: it is a story. Too many: split the epic |
+| A guardrail metric exists, and every unknown baseline has an owner and a story that measures it | Add the guardrail; add the instrumentation story |
+| A decision rule and a review point exist | State what happens if the metric does not move |
+| Stories are tagged Core or Enhancement, so the cut line is visible | Tag them; if everything is Core, challenge it |
+| The epic's type and its edge cases are swept: fixed date, several teams, existing users and data, rollout and rollback | Read `references/epic-edge-cases.md` and add what is missing |
 | No invented numbers, names, dates or stakeholders | Replace with "to be measured" or an open question |
 
 ## 6. Deliver
@@ -135,6 +162,10 @@ number that does not exist.
   a valid value; a fabricated number gets planned around.
 - **Never slice by technical layer** or by phase, and never end a story list with a
   "testing" or "hardening" story that holds all the verification.
+- **Never promise a fixed date and a fixed scope together.** Say which one flexes, and mark
+  the stories that can be cut.
+- **Never leave an outcome metric without a guardrail.** A lone target invites gaming it, or
+  hitting it at the user's expense.
 - **Never create or modify tickets without confirmation.**
 - **Never bury the problem under the solution.** If you cannot state who is hurt and how,
   you do not yet have an epic.
