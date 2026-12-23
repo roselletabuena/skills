@@ -32,6 +32,28 @@ Try these in order and stop at the first that yields slices a user can tell apar
 
 If none of these work, the story is probably still an epic. Treat it as one and split again.
 
+## Migrations and other enablers
+
+A migration is sequenced by nature, which tempts a phase plan: set up the target, copy the
+data, rehearse, cut over, decommission. Those are phases. Nothing is live until the end, so
+the risk is saved for the cutover. Slice by something that goes live and can be stopped at,
+and keep rehearsal, cutover and decommissioning as stories with a verifiable result rather
+than as the spine of the plan.
+
+| Pattern | Split along | Example: moving off a legacy database |
+|---|---|---|
+| **Cohort** | Who or what is moved, smallest and safest first | One internal account end to end, then a pilot group, then everyone |
+| **Consumer** | Which reader or writer moves, read-only before writers | The nightly report reads from the new database, then accountant access, then the app's writes |
+| **Data domain** | Which data moves, least critical first | Reference data first, then the records the business cannot lose |
+| **Parallel run** (strangler) | Old and new run side by side and their results are compared | The new path runs in shadow and its output is checked against the old, then it serves real traffic |
+| **Expand and contract** (parallel change) | Add the new beside the old, move callers over, then remove the old | Callers move one at a time, and the old path is deleted only when none remain |
+
+The first slice is a walking skeleton: one cohort or consumer moved through the real path.
+Every later slice leaves the system working with more of it moved, so the epic can pause at
+any point. The last slice retires the old path, and nothing is done until it does. Stories
+for baselines, rehearsal and rollback are fine, but if most of the list is that kind of
+step, the plan is phases.
+
 ## Anti-patterns
 
 | Smell | Why it fails | Fix |

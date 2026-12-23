@@ -51,16 +51,53 @@ or closing a cycle sends work in the wrong order. The skill links only real item
 every link from both sides, checks the direction, rejects cycles, and checks that ORDER
 agrees with the dependencies before it creates anything.
 
+## Methods and edge-case coverage
+
+The skills apply established practice rather than inventing their own. Each method is used
+where it answers a question the skill needs answered, and no skill asks you to run a
+workshop.
+
+| Method | Used for | Applied in |
+| :--- | :--- | :--- |
+| INVEST and the three Cs (card, conversation, confirmation) | Checking a story is small and testable, and treating the draft as the start of a conversation | `user-story-creator` |
+| Example Mapping (Matt Wynne) and the three amigos | Finding rules and unanswered questions before writing criteria; open questions become the refinement agenda | `user-story-creator` |
+| Declarative Given/When/Then with example tables | Keeping criteria at the level of behaviour, and variations in one table instead of many near-copies | `user-story-creator` |
+| Boundary values, equivalence classes, decision tables, pairwise, abuse cases | Deriving test cases from criteria | `user-story-creator` |
+| CORRECT, zero-one-many and a probe catalog | A systematic edge-case sweep: input, state, concurrency, failure, time, permissions, abuse, privacy, accessibility, data | `user-story-creator` |
+| Story splitting patterns and the walking skeleton | Vertical slices instead of layers | both |
+| Impact mapping, jobs to be done | Finding the problem and the users when a request arrives as a solution | `epic-creator` |
+| Lean UX outcome hypothesis, HEART, guardrail metrics | Outcome-based success metrics that cannot be gamed | `epic-creator` |
+| Story mapping | Finding the thinnest end-to-end path | `epic-creator` |
+| Pre-mortem | Surfacing risks before they happen | `epic-creator` |
+| Kano and MoSCoW, appetite | Marking the cut line when a date is fixed | `epic-creator` |
+| Enabler epics | Migration, platform and compliance work that has no direct user feature | `epic-creator` |
+
+Edge cases are handled in two ways. The epic skill has a table of situations (a fixed date,
+several teams, existing users and data, a gradual rollout, an unmeasurable outcome, an
+unvalidated problem) and what to do in each. The story skill sweeps a catalog of probes and
+requires every edge case to end up as a criterion, an open question, a neighbouring story or
+an accepted risk, so a gap is a recorded decision and not an omission. It also holds the line
+the other way: a probe earns a criterion only if it can happen in this story and would
+matter, so the story is not padded with generic scenarios.
+
+Two things are deliberately left to people. Estimates belong to the team, and the skills
+never size a story. Prioritising between epics (RICE, WSJF) needs inputs that are unknown at
+drafting time, so the skills do not score them.
+
 | Path | Contents |
 | :--- | :--- |
-| `skills/epic-creator/SKILL.md` | The epic-creation skill, with two eval cases |
+| `skills/epic-creator/SKILL.md` | The epic-creation skill, with three eval cases |
 | `skills/epic-creator/templates/epic-template.md` | Epic template with `{{TOKEN}}` placeholders, used when the project has none of its own |
 | `skills/epic-creator/references/slicing-patterns.md` | Story-splitting patterns and the anti-patterns to avoid |
+| `skills/epic-creator/references/epic-edge-cases.md` | Epic types, edge cases, metric pitfalls, and the conditions for closing an epic |
+| `skills/epic-creator/references/methods.md` | When to reach for impact mapping, story mapping, HEART, a pre-mortem and the rest |
 | `skills/epic-creator/references/tracker-mapping.md` | How epic sections map to Jira and GitHub Issues fields |
 | `skills/epic-creator/evals/` | Eval cases, each with a scaffold script and graders |
-| `skills/user-story-creator/SKILL.md` | The user-story skill, with two eval cases |
+| `skills/user-story-creator/SKILL.md` | The user-story skill, with three eval cases |
 | `skills/user-story-creator/templates/user-story-template.md` | Story template with `{{TOKEN}}` placeholders, used when the project has none of its own |
-| `skills/user-story-creator/references/acceptance-criteria-and-test-cases.md` | Criteria patterns, test design techniques, and a worked example |
+| `skills/user-story-creator/references/acceptance-criteria-and-test-cases.md` | Criteria style, test design techniques, and a worked example |
+| `skills/user-story-creator/references/edge-case-catalog.md` | The edge-case sweep: how to run it, the probe catalog, and a worked example |
+| `skills/user-story-creator/references/story-variants.md` | Spikes, stories with no screen, refining an existing story, and splitting by edge-case seam |
 | `skills/user-story-creator/references/linking-stories.md` | Link types, direction and consistency checks, and Jira and GitHub mapping |
 | `skills/user-story-creator/evals/` | Eval cases, each with a scaffold script and graders |
 

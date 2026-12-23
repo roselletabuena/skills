@@ -9,6 +9,35 @@ Use Given/When/Then scenarios with a short title. One observable behaviour per s
 For a set of simple rules (validation, permissions) a checklist of testable statements is
 fine; do not force Given/When/Then onto a rule that reads clearly without it.
 
+### Style
+
+Write at the level of business behaviour, not the interface.
+
+| Imperative (avoid) | Declarative (write) |
+|---|---|
+| Given I am on /login, when I type "dana@example.com" into the field with id `email` and click the blue button, then I see a div with class `success` | Given a registered customer, when she signs in with the correct password, then she lands on her dashboard |
+
+- **One When per scenario.** A second When is a second behaviour: split it.
+- **Given** states the situation, not the clicks that created it.
+- **Then** is something a user or a caller can observe, not a database row.
+- When only the data changes, use **one scenario with a table of examples** (a Scenario
+  Outline) instead of many near-copies. It counts as one behaviour for the 3-8 limit and
+  still gives one test per row. This holds only for one rule: rows that exercise different
+  rules are different behaviours and need their own criteria.
+
+**AC3. Message length** - Given a composer containing `<text>`, when the customer presses
+send, then `<result>`.
+
+| Text | Result |
+|---|---|
+| (empty) | Send is disabled |
+| three spaces | Send is disabled |
+| 1 character | Sent |
+| 500 characters | Sent |
+| 501 characters | Blocked, "Messages can be up to 500 characters" shown, text kept |
+
+(The 500 is the example epic's value, not a default.)
+
 ### Coverage checklist
 
 | Path | Ask |
@@ -20,6 +49,7 @@ fine; do not force Given/When/Then onto a rule that reads clearly without it.
 | **Permissions** | Which roles may, may not, and what do the others see? |
 | **State** | First use versus returning; already done versus not yet |
 | **Non-functional** | Accessibility (keyboard, screen reader), a stated performance budget, authorisation and data exposure |
+| **Edge cases** | Concurrency, failure midway, time, existing data, abuse, privacy. Run the sweep in `edge-case-catalog.md` and list what you defer |
 
 ### Vague words to replace
 
@@ -47,6 +77,8 @@ the code happens to do.
 | **Decision table** | Combinations of conditions that change the outcome |
 | **State transitions** | Behaviour that depends on prior state |
 | **Error guessing** | Typical failures: timeouts, duplicates, retries, concurrent use, stale data |
+| **Abuse cases** | Ask how a bad actor would use the capability: another tenant's ID in the URL, repeated requests, markup in free text. One test per credible abuse |
+| **Pairwise** | Many independent options (browser, role, plan): cover every pair of values rather than the full grid |
 
 ### Level by stack
 
@@ -65,7 +97,8 @@ Pick the lowest level that still gives confidence.
 `TC-<ORDER>-<nn>` for the ID, then the AC it covers, the type (functional, negative,
 boundary, accessibility, security, performance), preconditions and exact data, the steps,
 the expected result, and the level. Steps are specific enough that two people would run them
-the same way. Expected results are observable, never "works".
+the same way. Expected results are observable, never "works". Test data is synthetic: never
+real customers, emails or card numbers.
 
 ### Traceability
 
