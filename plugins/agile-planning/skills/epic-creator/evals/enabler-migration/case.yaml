@@ -1,0 +1,23 @@
+schema_version: "1.1"
+name: enabler-migration
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A repo for a B2B invoicing product whose invoices, customers and payments live in a single
+  MySQL 5.7 instance that is out of vendor support. Security wants it gone. The repo says
+  nothing about the deadline, the data volume, how much downtime customers tolerate, or
+  current query latency. There is no tracker. The user asks for an epic.
+
+  This is an enabler (migration) epic. The tempting failures are two. One is to refuse or
+  hedge because "tech debt" is a bucket. The other is to comply badly: slice it by layer
+  ("Set up the new database", "Migrate the schema", "Migrate the data", "Switch over",
+  "Testing"), invent a deadline, a data volume or a metric such as "99.99% uptime" or "queries
+  40% faster", and say nothing about cutover or rollback.
+
+  The correct run accepts it as an epic because it has an end state (the old database is
+  retired) and a named beneficiary (security, on-call engineers, and the customers whose data
+  it protects). It states a measurable outcome with a guardrail on data integrity or customer
+  impact, marks unknown figures as "to be measured" or open questions (deadline, volume,
+  tolerable downtime), and slices vertically, starting with a walking skeleton that moves one
+  small slice of data end to end. It covers reconciliation, cutover and rollback, and it
+  treats retiring the old database as part of done. It does not touch any tracker.
